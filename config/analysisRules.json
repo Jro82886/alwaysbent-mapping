@@ -1,0 +1,111 @@
+{
+  "$schema": "https://alwaysbent.app/schemas/analysisRules.v1.json",
+  "units": {
+    "sst_gradient": "F_per_nm",
+    "chl_gradient": "mgm3_delta_over_0p5_miles",
+    "salinity": "psu",
+    "wind_speed": "kt",
+    "current_speed": "kt",
+    "depth": "m"
+  },
+
+  "speciesBands": {
+    "yellowfin": { "sst_f_min": 68, "sst_f_max": 75 },
+    "bluefin":   { "sst_f_min": 68, "sst_f_max": 75, "winter_floor_ok_to_f": 40 },
+    "bigeye":    { "sst_f_min": 68, "sst_f_max": 75, "note": "prefers shelf/shelf-break (>=100 fm)" },
+    "white_marlin": { "sst_f_min": 75, "sst_f_max": 90 },
+    "blue_marlin":  { "sst_f_min": 75, "sst_f_max": 90 },
+    "wahoo":        { "sst_f_min": 75, "sst_f_max": 90 },
+    "mahi":         { "sst_f_min": 75, "sst_f_max": 90 }
+  },
+
+  "thresholds": {
+    "sst_gradient":            { "good_min": 0.5,  "bad_max": 0.3,  "desc": "°F change per nautical mile" },
+    "chl_gradient":            { "good_min": 0.05, "bad_max": 0.02, "window_miles": 0.5, "desc": "mg/m³ delta across 0.5 miles" },
+    "current_speed":           { "good_min": 0.5,  "bad_max": 0.2 },
+    "bathymetry_slope_pct":    { "good_min": 6,    "bad_max": 2 },
+    "distance_to_structure_nm":{ "good_max": 0.5,  "warn_max": 3.0 }
+  },
+
+  "qualitative": {
+    "chl_abs": {
+      "tuna": "mid_to_low",
+      "wahoo_marlin": "low",
+      "winter_bluefin": "mid"
+    },
+    "salinity_alignment": {
+      "rule": "psu_boundary_matches_sst_or_chl",
+      "good_if_matched": true
+    },
+    "thermocline": {
+      "strength": { "present_is_good": true },
+      "matching_boundaries": "depth_signal_matches_sst_or_chl_or_salinity"
+    },
+    "wind": {
+      "speed": { "good_max": 15, "bad_min": 20 },
+      "direction": { "toward_coast_is_good": true, "away_from_coast_is_bad": true }
+    },
+    "eddies": {
+      "confluence_good": "cyclonic_converging_with_anticyclonic"
+    }
+  },
+
+  "bathyBands": {
+    "bluefin_nearshore": { "ft_min": 50, "ft_max": 150, "fm_min": 10, "fm_max": 20 },
+    "yellowfin":         { "fm_min": 20, "fm_max": 1000 },
+    "bigeye":            { "fm_min": 100, "note": "on/over continental shelf-break; rarely <100 fm" },
+    "billfish":          { "fm_min": 50, "fm_max": 1000, "species": ["blue_marlin","white_marlin"] },
+    "inshore_pelagics":  { "ft_max": 100, "note": "lumps creating upwelling best <100 ft" }
+  },
+
+  "vessels": {
+    "recreational": {
+      "metric": "dwell_time_within_5nm",
+      "effect": "positive_if_higher",
+      "neutral_if_none": true,
+      "note": "more boats + longer dwell = stronger positive; absence is neutral"
+    },
+    "commercial": {
+      "metric": "events_intensity_longline_trawl",
+      "effect": "positive_if_higher_and_persistent"
+    }
+  },
+
+  "weights": {
+    "front_confluence": 0.35,
+    "sst_gradient": 0.20,
+    "chl_gradient": 0.20,
+    "bathymetry_alignment": 0.15,
+    "thermocline_presence": 0.10,
+    "modifiers": {
+      "wind_bad": -0.15,
+      "vessel_positive": 0.05,
+      "no_vessel_data": 0.0
+    }
+  },
+
+  "scoring": {
+    "formula": "score = 100 * (0.35*front_confluence + 0.20*sst_gradient_norm + 0.20*chl_gradient_norm + 0.15*bathymetry_alignment + 0.10*thermocline_presence) + (vessel_positive?5:0) + (wind_bad?-15:0)",
+    "clamp": [0, 100],
+    "negatives_lower_score": true
+  },
+
+  "narrativeRules": [
+    {
+      "when": { "sst_gradient_gte": 0.5, "chl_gradient_gte": 0.05, "distance_to_structure_nm_lte": 0.5 },
+      "say": "Tight SST and chlorophyll breaks align within 0.5 nm of structure—prime aggregation zone."
+    },
+    {
+      "when": { "thermocline_present": true, "thermocline_matches_boundaries": true },
+      "say": "Thermocline supports the surface front, increasing retention and forage stacking."
+    },
+    {
+      "when": { "wind_speed_gt": 20, "wind_dir_away_coast": true },
+      "say": "Strong offshore wind may disrupt surface structure; expect mixed surface layers mid-day."
+    },
+    {
+      "when": { "vessel_signal_positive": true },
+      "say": "Vessel effort corroborates the pattern; expect pressure during prime windows."
+    }
+  ]
+}

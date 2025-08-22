@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GeoServer Layer Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .layer-test { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        img { max-width: 300px; margin: 10px 0; }
+        .test-url { font-family: monospace; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <h1>GeoServer Layer Test</h1>
+    <p>Testing layers from http://localhost:8080/geoserver/wms</p>
+    
+    <div id="tests"></div>
+
+    <script>
+        // Import region configuration (simulated for HTML test)
+        const MID_ATLANTIC_BBOX = [-76, 38, -72, 41]; // WGS84 [minLon, minLat, maxLon, maxLat]
+        
+        // Convert WGS84 to EPSG:3857 (Web Mercator)
+        function convertToWebMercator(bbox) {
+            const [minLon, minLat, maxLon, maxLat] = bbox;
+            
+            const minX = minLon * 20037508.34 / 180;
+            const maxX = maxLon * 20037508.34 / 180;
+            
+            const minY = Math.log(Math.tan((90 + minLat) * Math.PI / 360)) / (Math.PI / 180);
+            const maxY = Math.log(Math.tan((90 + maxLat) * Math.PI / 360)) / (Math.PI / 180);
+            
+            const minYMerc = minY * 20037508.34 / 180;
+            const maxYMerc = maxY * 20037508.34 / 180;
+            
+            return `${minX},${minYMerc},${maxX},${maxYMerc}`;
+        }
+
+        const layers = [
+            { name: 'alwaysbent:sst', title: 'Sea Surface Temperature (Rutgers)' },
+            { name: 'alwaysbent:chlor_a', title: 'Chlorophyll-a (Rutgers)' },
+            { name: 'alwaysbent:analysed_sst', title: 'Analyzed SST (CoastWatch MUR)' },
+            { name: 'alwaysbent:chlorophyll', title: 'Chlorophyll (CoastWatch)' },
+            { name: 'alwaysbent:sea_surface_temperature', title: 'Sea Surface Temperature (RTOFS)' }
+        ];
+
+        const testsDiv = document.getElementById('tests');
+        const bbox = convertToWebMercator(MID_ATLANTIC_BBOX);
+        
+        layers.forEach(layer => {
+            const testDiv = document.createElement('div');
+            testDiv.className = 'layer-test';
+            
+            const url = `http://localhost:8080/geoserver/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=true&LAYERS=${layer.name}&SRS=EPSG:3857&STYLES=&WIDTH=256&HEIGHT=256&BBOX=${bbox}`;
+            
+            testDiv.innerHTML = `
+                <h3>${layer.title}</h3>
+                <p><strong>Layer:</strong> ${layer.name}</p>
+                <p><strong>Region:</strong> Mid-Atlantic (${MID_ATLANTIC_BBOX.join(', ')})</p>
+                <p class="test-url"><strong>Test URL:</strong> ${url}</p>
+                <img src="${url}" onload="this.parentElement.classList.add('success')" onerror="this.parentElement.classList.add('error'); this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <p style="display:none; color:red;">❌ Failed to load image</p>
+            `;
+            
+            testsDiv.appendChild(testDiv);
+        });
+    </script>
+</body>
+</html>

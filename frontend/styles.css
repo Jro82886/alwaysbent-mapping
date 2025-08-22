@@ -1,0 +1,354 @@
+/* ABFI Frontend Styles */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #001122;
+  color: white;
+}
+
+#map-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+/* Loading Screen */
+#loading-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #001122 0%, #003366 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.loading-content {
+  text-align: center;
+  color: white;
+}
+
+.loading-content h2 {
+  margin: 20px 0 10px;
+  font-size: 2.5em;
+  font-weight: 300;
+}
+
+.loading-content p {
+  margin: 0;
+  opacity: 0.8;
+  font-size: 1.2em;
+}
+
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid rgba(255,255,255,0.3);
+  border-top: 4px solid #00aaff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Error Screen */
+#error-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #220011 0%, #660033 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.error-content {
+  text-align: center;
+  color: white;
+  max-width: 500px;
+  padding: 40px;
+}
+
+.error-content h2 {
+  color: #ff6666;
+  margin-bottom: 20px;
+  font-size: 2em;
+}
+
+.error-content button {
+  background: #00aaff;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.error-content button:hover {
+  background: #0088cc;
+}
+
+/* Map Controls Panel */
+#map-controls {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 320px;
+  z-index: 1000;
+}
+
+.control-panel {
+  background: rgba(0, 17, 34, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 20px;
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.control-panel h3 {
+  margin: 0 0 20px 0;
+  color: #00aaff;
+  font-size: 1.4em;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 10px;
+}
+
+.control-panel h4 {
+  margin: 20px 0 10px 0;
+  color: #66ccff;
+  font-size: 1em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Layer Controls */
+.layer-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.layer-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.layer-toggles label:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.layer-toggles input[type="radio"] {
+  margin: 0;
+}
+
+/* Opacity Control */
+.opacity-control {
+  margin-bottom: 15px;
+}
+
+.opacity-control label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.9em;
+}
+
+#opacity-slider {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+#opacity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #00aaff;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Time Controls */
+.playback-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.playback-controls button {
+  flex: 1;
+  background: #00aaff;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.playback-controls button:hover {
+  background: #0088cc;
+}
+
+.playback-controls button:disabled {
+  background: rgba(255, 255, 255, 0.2);
+  cursor: not-allowed;
+}
+
+.time-scrubber {
+  margin-bottom: 15px;
+}
+
+#time-slider {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+  margin-bottom: 8px;
+}
+
+#time-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #66ff66;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#time-display {
+  text-align: center;
+  font-size: 0.9em;
+  color: #66ccff;
+}
+
+/* Vessel and Hotspot Controls */
+.vessel-section label,
+.hotspot-section label,
+.highlight-control label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.vessel-section input[type="checkbox"],
+.hotspot-section input[type="checkbox"],
+.highlight-control input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+/* Reports Section */
+.reports-section {
+  margin-top: 20px;
+}
+
+#add-report-btn {
+  width: 100%;
+  background: #ff6600;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#add-report-btn:hover {
+  background: #e55a00;
+}
+
+/* Data Delayed Banner */
+.data-delayed-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 165, 0, 0.9);
+  color: #000;
+  padding: 8px;
+  text-align: center;
+  font-weight: 500;
+  z-index: 2000;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  #map-controls {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  
+  .control-panel {
+    padding: 15px;
+  }
+  
+  .control-panel h3 {
+    font-size: 1.2em;
+  }
+  
+  .layer-toggles {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  
+  .layer-toggles label {
+    flex: 1;
+    min-width: 120px;
+    font-size: 0.85em;
+  }
+  
+  .playback-controls {
+    flex-direction: column;
+  }
+}
+
+/* Safari iOS specific fixes */
+@supports (-webkit-touch-callout: none) {
+  #opacity-slider,
+  #time-slider {
+    height: 30px;
+  }
+  
+  .control-panel {
+    -webkit-backdrop-filter: blur(10px);
+  }
+}

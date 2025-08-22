@@ -1,0 +1,81 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mmsi": 367123456,
+        "name": "FISHING VESSEL ATLANTIC",
+        "type": "Fishing",
+        "speed": 8.5,
+        "course": 245,
+        "heading": 248,
+        "destination": "FISHING GROUNDS",
+        "callsign": "WX1234",
+        "imo": null,
+        "timestamp": "2025-08-18T12:30:00Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.2, 39.8]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mmsi": 367789012,
+        "name": "PLEASURE CRAFT SERENITY",
+        "type": "Pleasure Craft",
+        "speed": 12.3,
+        "course": 90,
+        "heading": 92,
+        "destination": null,
+        "callsign": "WX5678",
+        "imo": null,
+        "timestamp": "2025-08-18T12:28:00Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-73.8, 40.1]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mmsi": 367345678,
+        "name": "CHARTER BOAT MARLIN",
+        "type": "Fishing",
+        "speed": 6.2,
+        "course": 180,
+        "heading": 175,
+        "destination": "CANYON EDGE",
+        "callsign": "WX9012",
+        "imo": null,
+        "timestamp": "2025-08-18T12:25:00Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.5, 39.5]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mmsi": 367901234,
+        "name": "SPORT FISHER BLUE WATER",
+        "type": "Pleasure Craft",
+        "speed": 15.7,
+        "course": 135,
+        "heading": 138,
+        "destination": "OFFSHORE",
+        "callsign": "WX3456",
+        "imo": null,
+        "timestamp": "2025-08-18T12:32:00Z"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-73.2, 40.3]
+      }
+    }
+  ]
+}

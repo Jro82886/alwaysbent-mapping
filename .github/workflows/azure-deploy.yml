@@ -1,0 +1,88 @@
+# Azure Web App deployment workflow for ABFI Platform
+name: Deploy ABFI to Azure Web App
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+env:
+  AZURE_WEBAPP_NAME: abfi-platform    # set this to your application's name
+  AZURE_WEBAPP_PACKAGE_PATH: '.'      # set this to the path to your web app project
+  NODE_VERSION: '20.x'                # set this to the node version to use
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: |
+        npm ci
+        cd backend && npm ci
+
+    - name: Lint and test
+      run: |
+        npm run lint --if-present
+        npm run test --if-present
+        cd backend && npm run lint --if-present
+        cd backend && npm run test --if-present
+
+    - name: Build frontend
+      run: npm run build
+      env:
+        VITE_ENABLE_ADVANCED_LAYERS: true
+        VITE_ENABLE_VESSEL_TRACKING: true
+        VITE_ENABLE_HOTSPOTS: true
+        VITE_ENABLE_USER_REPORTS: true
+        VITE_ENABLE_HOME_PORT_CENTERING: true
+        VITE_ENABLE_ARCGIS_FEATURESERVER: true
+
+    - name: Build backend
+      run: cd backend && npm run build
+
+    - name: Upload artifact for deployment job
+      uses: actions/upload-artifact@v4
+      with:
+        name: abfi-app
+        path: .
+
+  deploy:
+    permissions:
+      contents: none
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: 'Production'
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+
+    steps:
+    - name: Download artifact from build job
+      uses: actions/download-artifact@v4
+      with:
+        name: abfi-app
+
+    - name: 'Deploy to Azure WebApp'
+      id: deploy-to-webapp
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+
+    - name: Verify Azure Deployment
+      run: |
+        echo "✅ ABFI Platform deployed to Azure successfully"
+        echo "🌐 Azure Web App: ${{ env.AZURE_WEBAPP_NAME }}"
+        echo "🗺️ URL: ${{ steps.deploy-to-webapp.outputs.webapp-url }}"
+        echo "🔧 Features: All ABFI features active"

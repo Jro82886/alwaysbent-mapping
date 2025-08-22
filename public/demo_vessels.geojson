@@ -1,0 +1,50 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-75.5, 36.2]
+      },
+      "properties": {
+        "id": "vessel_001",
+        "name": "Atlantic Fisher",
+        "type": "rec",
+        "timestamp": "2024-01-15T10:30:00Z",
+        "speed": 12.5,
+        "heading": 180
+      }
+    },
+    {
+      "type": "Feature", 
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.8, 36.8]
+      },
+      "properties": {
+        "id": "vessel_002",
+        "name": "Ocean Explorer",
+        "type": "trawler",
+        "timestamp": "2024-01-15T10:30:00Z",
+        "speed": 8.2,
+        "heading": 90
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point", 
+        "coordinates": [-76.1, 35.9]
+      },
+      "properties": {
+        "id": "vessel_003",
+        "name": "Gulf Stream Runner",
+        "type": "longliner",
+        "timestamp": "2024-01-15T10:30:00Z",
+        "speed": 15.1,
+        "heading": 45
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edge Function Smoke Tests</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .loading { background-color: #fff3cd; border-color: #ffeaa7; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Edge Function Smoke Tests</h1>
+    <button onclick="runAllTests()">Run All Tests</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="results"></div>
+
+    <script>
+        const SUPABASE_URL = 'https://kjnxbyrlkxramnbjlphr.supabase.co';
+        const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqbnhieXJsa3hyYW1uYmpscGhyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQwOTQwMjQsImV4cCI6MjA2OTY3MDAyNH0.bZOp_bLXrBPNBNGH9C6k3Ej4fVZGWjkXtBZGYEGKqCE';
+
+        const tests = [
+            {
+                name: 'SST Edge Detection',
+                url: `${SUPABASE_URL}/functions/v1/sst-edge-detection`,
+                payload: {
+                    bbox: [-76, 38, -72, 41],
+                    date: "2025-08-18",
+                    model: "rutgers_gulfstream",
+                    crs: "EPSG:3857"
+                },
+                validate: (data) => data.ok && data.edge && data.edge.type === 'FeatureCollection'
+            },
+            {
+                name: 'Hotspots API',
+                url: `${SUPABASE_URL}/functions/v1/hotspots-api`,
+                payload: {
+                    bbox: [-76, 38, -72, 41],
+                    date: "2025-08-18",
+                    species: "tuna"
+                },
+                validate: (data) => data.ok && Array.isArray(data.points)
+            },
+            {
+                name: 'Fishing Intelligence',
+                url: `${SUPABASE_URL}/functions/v1/fishing-intelligence`,
+                payload: {
+                    bbox: [-76, 38, -72, 41],
+                    date: "2025-08-18",
+                    horizon: "36h"
+                },
+                validate: (data) => data.ok && data.thermocline && data.gulfStream
+            }
+        ];
+
+        async function runTest(test) {
+            const resultDiv = document.getElementById(`test-${test.name.replace(/\s+/g, '-').toLowerCase()}`);
+            if (!resultDiv) return;
+
+            resultDiv.className = 'test loading';
+            resultDiv.innerHTML = `<h3>${test.name}</h3><p>Testing...</p>`;
+
+            try {
+                const response = await fetch(test.url, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${ANON_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(test.payload)
+                });
+
+                const data = await response.json();
+                const isValid = test.validate(data);
+                const status = response.status;
+
+                resultDiv.className = `test ${isValid && status >= 200 && status < 300 ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `
+                    <h3>${test.name}</h3>
+                    <p><strong>Status:</strong> ${status} ${response.statusText}</p>
+                    <p><strong>Valid Response:</strong> ${isValid ? '✅ Yes' : '❌ No'}</p>
+                    <p><strong>cURL Command:</strong></p>
+                    <pre>curl -i -X POST "${test.url}" \\
+ -H "Authorization: Bearer ${ANON_KEY}" \\
+ -H "Content-Type: application/json" \\
+ -d '${JSON.stringify(test.payload)}'</pre>
+                    <p><strong>Response:</strong></p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.className = 'test error';
+                resultDiv.innerHTML = `
+                    <h3>${test.name}</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>cURL Command:</strong></p>
+                    <pre>curl -i -X POST "${test.url}" \\
+ -H "Authorization: Bearer ${ANON_KEY}" \\
+ -H "Content-Type: application/json" \\
+ -d '${JSON.stringify(test.payload)}'</pre>
+                `;
+            }
+        }
+
+        async function runAllTests() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = tests.map(test => 
+                `<div id="test-${test.name.replace(/\s+/g, '-').toLowerCase()}" class="test loading">
+                    <h3>${test.name}</h3>
+                    <p>Preparing test...</p>
+                </div>`
+            ).join('');
+
+            for (const test of tests) {
+                await runTest(test);
+                await new Promise(resolve => setTimeout(resolve, 500)); // Small delay between tests
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

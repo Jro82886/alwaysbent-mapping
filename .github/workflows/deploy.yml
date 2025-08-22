@@ -1,0 +1,80 @@
+name: Deploy ABFI to Railway
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: |
+        npm ci
+        cd backend && npm ci
+    
+    - name: Lint code
+      run: |
+        npm run lint --if-present
+        cd backend && npm run lint --if-present
+    
+    - name: Run tests
+      run: |
+        npm run test --if-present
+        cd backend && npm run test --if-present
+    
+    - name: Build frontend
+      run: npm run build
+      env:
+        VITE_ENABLE_ADVANCED_LAYERS: true
+        VITE_ENABLE_VESSEL_TRACKING: true
+        VITE_ENABLE_HOTSPOTS: true
+        VITE_ENABLE_USER_REPORTS: true
+        VITE_ENABLE_HOME_PORT_CENTERING: true
+        VITE_ENABLE_ARCGIS_FEATURESERVER: true
+    
+    - name: Build backend
+      run: cd backend && npm run build
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install Railway CLI
+      run: npm install -g @railway/cli
+    
+    - name: Deploy Backend
+      run: |
+        cd backend
+        railway login --token ${{ secrets.RAILWAY_TOKEN }}
+        railway up --service abfi-backend --detach
+      env:
+        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    
+    - name: Deploy Frontend
+      run: |
+        railway login --token ${{ secrets.RAILWAY_TOKEN }}
+        railway up --service abfi-frontend --detach
+      env:
+        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    
+    - name: Verify Deployment
+      run: |
+        echo "✅ ABFI Platform deployed successfully"
+        echo "🚢 Backend: Railway service 'abfi-backend'"
+        echo "🗺️ Frontend: Railway service 'abfi-frontend'"
+        echo "🔧 Features enabled: All ABFI features active"

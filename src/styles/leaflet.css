@@ -1,0 +1,45 @@
+/* Leaflet CSS imports */
+@import 'leaflet/dist/leaflet.css';
+
+/* Custom map styles */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  font-family: inherit;
+}
+
+/* Hotspot glow effects */
+.leaflet-pane.leaflet-hotspot-glow-pane {
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 6px rgba(255,120,0,.9)) drop-shadow(0 0 14px rgba(255,120,0,.7));
+}
+
+/* Control styling */
+.leaflet-control-container .leaflet-top.leaflet-right {
+  top: 20px;
+  right: 20px;
+}
+
+/* Popup styling */
+.leaflet-popup-content-wrapper {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+}
+
+.leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+/* Marker clustering */
+.marker-cluster-small {
+  background-color: rgba(181, 226, 140, 0.8);
+}
+
+.marker-cluster-medium {
+  background-color: rgba(241, 211, 87, 0.8);
+}
+
+.marker-cluster-large {
+  background-color: rgba(253, 156, 115, 0.8);
+}
